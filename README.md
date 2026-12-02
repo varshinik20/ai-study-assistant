@@ -51,7 +51,32 @@ ai-study-assistant/
 ├── README.md
 ├── docs/
 │   ├── architecture.md
-│   └── project-proposal.md
+│   ├── project-proposal.md
+│   ├── week-02-frontend.md
+│   └── screenshots/
+│       ├── desktop.png
+│       └── mobile.png
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ChatInput.jsx
+│   │   │   ├── ChatWindow.jsx
+│   │   │   ├── DocumentPanel.jsx
+│   │   │   ├── FilePicker.jsx
+│   │   │   ├── MessageBubble.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   ├── SuggestionCards.jsx
+│   │   │   └── WelcomeScreen.jsx
+│   │   ├── data/
+│   │   │   ├── sampleConversations.js
+│   │   │   └── sampleDocuments.js
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
 ├── tests/
 │   ├── __init__.py
 │   └── test_analyzer.py
@@ -195,5 +220,52 @@ All tests execute inside isolated temporary directories to protect actual projec
 
 ## Documentation Links
 
-- [Project Proposal](file:///D:/Study%20Notes%20Analyzer/docs/project-proposal.md): Outlines the problem statement, measurable objectives, functional/non-functional requirements, and project roadmap.
-- [System Architecture](file:///D:/Study%20Notes%20Analyzer/docs/architecture.md): Contains the system component design, data flow pipelines, technology stack, and Mermaid architecture diagram.
+- [Project Proposal](./docs/project-proposal.md): Outlines the problem statement, measurable objectives, functional/non-functional requirements, and project roadmap.
+- [System Architecture](./docs/architecture.md): Contains the system component design, data flow pipelines, technology stack, and Mermaid architecture diagram.
+- [Week 2 Frontend Documentation](./docs/week-02-frontend.md): Detailed guide to the React + Vite frontend architecture, React concepts implemented, state management, and testing results.
+
+---
+
+## Week 2 Progress – React Frontend Prototype
+
+### Overview
+In Week 2, the first working frontend prototype of **AI Study Material Assistant** was built using **React, JavaScript (JSX), Vite, and standard CSS**. It provides a ChatGPT-inspired light-theme study workspace with a dark charcoal sidebar, interactive prompt suggestion cards, study material search and selection, browser-local PDF/TXT file picking, and responsive desktop/mobile layouts.
+
+### Frontend Technology Stack
+- **UI Library:** React (Functional Components, Hooks `useState`)
+- **Language:** JavaScript (ES Modules, JSX)
+- **Build Tool:** Vite (`@vitejs/plugin-react`)
+- **Styling:** Standard CSS (Flexbox, CSS Grid, Media Queries)
+
+### Installation & Running the Frontend
+
+```powershell
+# Navigate to the frontend directory
+cd frontend
+
+# Install dependencies
+npm install
+
+# Start the Vite development server
+npm run dev
+```
+
+Open `http://localhost:5173/` in your browser.
+
+### Production Build
+
+```powershell
+cd frontend
+npm run build
+```
+
+### Screenshots
+
+#### Desktop View
+![Desktop View](./docs/screenshots/desktop.png)
+
+#### Mobile View
+![Mobile View](./docs/screenshots/mobile.png)
+
+### Week 2 Implementation Status
+- **Status:** Completed (Frontend-only prototype; AI responses, backend API, and database persistence are planned for upcoming weeks).

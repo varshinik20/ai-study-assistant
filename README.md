@@ -1,60 +1,60 @@
-
 # AI Study Material Assistant
+
+An intelligent, AI-powered study material assistant designed to help students analyze, summarize, and interact with their study materials for higher retention and efficient learning.
+
+---
 
 ## Project Overview
 
-AI Study Material Assistant is an application designed to help students understand and learn from their study materials more efficiently.
+The **AI Study Material Assistant** is being developed as an 8-week capstone project. It bridges the gap between passive reading and active recall by allowing learners to ingest study materials, review automated lexical analysis, query their notes using context-grounded AI (Retrieval-Augmented Generation), generate interactive self-assessment quizzes, and monitor learning progress over time.
 
-The application will allow users to upload study materials, generate summaries, and ask questions based on the uploaded content.
+---
 
-This project is being developed as an 8-week capstone project.
+## Features Currently Implemented (Week 1)
 
-## Project Objectives
+- **OS-Independent Path Resolution:** Uses Python's `pathlib.Path` to resolve files relative to `main.py`, allowing reliable execution from any working directory.
+- **Text File Reading:** Safely reads text-based notes (`sample_notes.txt`) using UTF-8 encoding.
+- **Accurate Document Metrics:**
+  - Character count (total characters including whitespace).
+  - Word count.
+  - Line count.
+  - **Robust Paragraph Counting:** Accurately counts continuous non-empty text blocks, handling arbitrary blank lines and whitespace-only lines without false counts.
+- **Interactive Keyword Search & Validation:**
+  - Case-insensitive frequency count.
+  - Rejects empty strings and whitespace-only inputs with informative feedback.
+  - Prompts the user repeatedly until a valid keyword is provided.
+- **Automated Directory & Report Generation:**
+  - Automatically creates the output folder (`week-01/output/`).
+  - Exports a formatted summary report to `analysis_report.txt`.
+- **Comprehensive Unit Testing:** Automated test suite written in `unittest` covering edge cases for paths, keywords, and paragraph counting.
 
-- Simplify the process of studying lengthy materials.
-- Generate meaningful summaries from uploaded documents.
-- Allow students to ask questions about their study materials.
-- Improve learning efficiency through AI-powered assistance.
+---
 
-## Planned Features
+## Planned Future Features
 
-- Upload study materials in different document formats.
-- Extract and process document content.
-- Generate AI-powered summaries.
-- Ask questions and receive answers based on uploaded materials.
-- Organize and manage study documents.
+- **Document Ingestion:** Support for PDF, DOCX, and Markdown formats with optical character recognition (OCR).
+- **FastAPI REST Backend:** Scalable backend microservices handling uploads, processing, and session management.
+- **React Frontend:** Interactive modern dashboard for notes management, live chats, and quiz execution.
+- **AI Document Summarization:** Executive summaries, bullet points, and key concept outlines.
+- **Semantic Search & Vector Storage (FAISS):** Deep semantic retrieval via text embeddings.
+- **Context-Grounded Q&A (RAG):** Natural language Q&A with exact document citation references.
+- **Intelligent Quiz Generation:** Multi-format diagnostic quizzes (multiple-choice, flashcards, short-answer) to enforce active recall.
+- **Progress Tracking & Analytics:** Student mastery dashboards tracking comprehension over time.
 
-## Proposed Technology Stack
-
-| Component | Technology |
-|---|---|
-| Frontend | React |
-| Backend | Python, FastAPI |
-| Database | PostgreSQL |
-| AI Integration | LLM API |
-| Version Control | Git and GitHub |
-
-## Week 1 Progress
-
-### Python Study Notes Analyzer
-
-A command-line Python application that:
-
-- Reads study notes from a text file.
-- Counts characters, words, lines, and paragraphs.
-- Searches for keywords without case sensitivity.
-- Generates an analysis report.
-- Handles missing input files.
+---
 
 ## Project Structure
 
 ```text
 ai-study-assistant/
-├── README.md
 ├── .gitignore
+├── README.md
 ├── docs/
-│   ├── project-proposal.md
-│   └── architecture.md
+│   ├── architecture.md
+│   └── project-proposal.md
+├── tests/
+│   ├── __init__.py
+│   └── test_analyzer.py
 └── week-01/
     ├── main.py
     ├── sample_notes.txt
@@ -62,8 +62,138 @@ ai-study-assistant/
         └── analysis_report.txt
 ```
 
-## Current Development Status
+---
 
-Week 1 - Programming and Git Foundations
+## Prerequisites
 
-More features will be implemented throughout the 8-week development period.
+- **Python 3.10+** installed on your system.
+- **Git** installed for version control.
+- Windows PowerShell, macOS Terminal, or Linux Bash.
+
+---
+
+## Setup Instructions
+
+### 1. Clone the Repository
+```powershell
+git clone https://github.com/varshinik20/ai-study-assistant.git
+cd "ai-study-assistant"
+```
+
+### 2. Python Virtual Environment Setup (Windows PowerShell)
+Create and activate an isolated virtual environment:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+> **Note on Dependencies:** The Week 1 Study Notes Analyzer utilizes standard Python libraries (`pathlib`, `unittest`, `os`, `sys`). No third-party packages are required for running Week 1. If a `requirements.txt` is added in subsequent weeks, install dependencies using `pip install -r requirements.txt`.
+
+---
+
+## How to Run the Application
+
+### Option A: Running from the `week-01` Directory
+```powershell
+cd "D:\Study Notes Analyzer\week-01"
+python main.py
+```
+
+### Option B: Running from the Project Root Directory
+Because path handling is resolved relative to `main.py` via `pathlib.Path`, the script can be launched directly from the root workspace:
+
+```powershell
+cd "D:\Study Notes Analyzer"
+python week-01/main.py
+```
+
+### Option C: Running from any Arbitrary Working Directory
+You can invoke `main.py` using its absolute path from any location in your terminal:
+
+```powershell
+cd "C:\"
+python "D:\Study Notes Analyzer\week-01\main.py"
+```
+
+The output report will always be safely written to `week-01/output/analysis_report.txt` relative to the script location.
+
+---
+
+## Sample Input and Expected Output
+
+### Sample Input (`sample_notes.txt`)
+```text
+Python is a high-level programming language.
+
+Python is widely used in Artificial Intelligence and Machine Learning.
+
+Python supports functions, loops, variables and data structures.
+
+Machine Learning helps computers learn patterns from data.
+
+Artificial Intelligence enables machines to perform tasks that normally require human intelligence.
+```
+
+### Sample CLI Run
+```text
+===== STUDY NOTES =====
+-----------------------
+Python is a high-level programming language.
+
+Python is widely used in Artificial Intelligence and Machine Learning.
+
+Python supports functions, loops, variables and data structures.
+
+Machine Learning helps computers learn patterns from data.
+
+Artificial Intelligence enables machines to perform tasks that normally require human intelligence.
+
+===== NOTES ANALYSIS =====
+Total Characters: 343
+Total Words: 44
+Total Lines: 9
+Total Paragraphs: 5
+
+Enter a keyword to search:   
+Please enter a valid keyword. Empty keywords are not allowed.
+
+Enter a keyword to search: python
+Keyword: python
+Keyword Occurrences: 3
+
+Report saved successfully to analysis_report.txt!
+```
+
+### Sample Output Report (`week-01/output/analysis_report.txt`)
+```text
+===== STUDY NOTES ANALYSIS =====
+
+Characters: 343
+Words: 44
+Lines: 9
+Paragraphs: 5
+
+Keyword: python
+Keyword Occurrences: 3
+```
+
+---
+
+## Running Automated Tests
+
+A dedicated test suite is located under `tests/` verifying file paths, keyword input validation, and paragraph counting edge cases:
+
+```powershell
+# From the project root
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+All tests execute inside isolated temporary directories to protect actual project files.
+
+---
+
+## Documentation Links
+
+- [Project Proposal](file:///D:/Study%20Notes%20Analyzer/docs/project-proposal.md): Outlines the problem statement, measurable objectives, functional/non-functional requirements, and project roadmap.
+- [System Architecture](file:///D:/Study%20Notes%20Analyzer/docs/architecture.md): Contains the system component design, data flow pipelines, technology stack, and Mermaid architecture diagram.

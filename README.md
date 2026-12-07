@@ -222,7 +222,9 @@ All tests execute inside isolated temporary directories to protect actual projec
 
 - [Project Proposal](./docs/project-proposal.md): Outlines the problem statement, measurable objectives, functional/non-functional requirements, and project roadmap.
 - [System Architecture](./docs/architecture.md): Contains the system component design, data flow pipelines, technology stack, and Mermaid architecture diagram.
-- [Week 2 Frontend Documentation](./docs/week-02-frontend.md): Detailed guide to the React + Vite frontend architecture, React concepts implemented, state management, and testing results.
+- [Week 2 Frontend Documentation](./docs/week-02-frontend.md): Detailed guide to the React + Vite frontend architecture, React concepts (`useState`, `useEffect`, props, state lifting), and testing results.
+- [Week 2 Live Demo Guide](./docs/week-02-demo-guide.md): 5–7 minute demonstration script covering UI walkthrough, code architecture, and Git workflow.
+- [Week 2 Interview & Mentor Preparation](./docs/week-02-interview-preparation.md): 24 Q&As grounded in the actual Week 2 React implementation.
 
 ---
 

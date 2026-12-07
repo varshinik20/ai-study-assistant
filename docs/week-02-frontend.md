@@ -1,16 +1,37 @@
 # Week 2 Frontend Documentation – AI Study Material Assistant
 
 ## 1. Week 2 Objective
-The objective of Week 2 is to build the first working frontend prototype of the **AI Study Material Assistant** using **React, JavaScript (JSX), Vite, and standard CSS**. This milestone focuses on mastering core React fundamentals—component composition, props, `useState`, controlled inputs, array rendering with `map()` and `filter()`, conditional rendering, and responsive layout design—without introducing backend APIs, databases, authentication, or third-party UI libraries.
+The objective of Week 2 is to build the first working frontend prototype of the **AI Study Material Assistant** using **React, JavaScript (JSX), Vite, and standard CSS**. This milestone focuses on mastering core React fundamentals—functional components, props, `useState`, `useEffect`, controlled inputs, array rendering with `map()` and `filter()`, conditional rendering, and responsive layout design—without introducing backend APIs, databases, authentication, or third-party UI libraries.
 
 ---
 
-## 2. Application Architecture
-The frontend lives inside the [`frontend/`](../frontend/) directory and follows a clean, unidirectional data-flow architecture:
+## 2. Technology Stack
+- **UI Library:** React 19 (Functional Components, `useState`, `useEffect`, `useRef`)
+- **Language:** JavaScript (ES Modules, JSX)
+- **Build Tool:** Vite 8 (`@vitejs/plugin-react`)
+- **Styling:** Standard CSS (Flexbox, CSS Grid, Media Queries, CSS Custom Properties)
+
+---
+
+## 3. Application Features
+- **ChatGPT-Inspired Light Workspace:** Dark charcoal sidebar paired with a white central study workspace and emerald green accents.
+- **Sidebar Navigation:** Switch between **My Conversations**, **My Study Materials**, and **Recent Activity**, or click **+ New Chat** to reset the active session.
+- **Welcome Screen & Prompt Suggestions:** Displays `"What shall we study today?"` with four suggestion cards (**Summarize Notes**, **Explain Concepts**, **Practice Questions**, **Find Information**) that populate the composer without fabricating AI replies.
+- **Chat Message Interface:** Renders user messages and honest prototype notices with sender labels, timestamps, and automatic scrolling to the latest message.
+- **Multiline Composer:** Supports `Enter` to send, `Shift + Enter` for a newline, and disables sending when input is empty or whitespace-only.
+- **Study Materials Search & Selection:** Filters sample documents (`Machine Learning.pdf`, `Deep Learning.pdf`, `Python Notes.txt`) in real time and highlights the active selection in both the sidebar and workspace header.
+- **Browser-Local File Picker:** Accepts `.pdf` and `.txt` files only, displays filename and human-readable size (`B`, `KB`, `MB`), validates unsupported file types, and allows clearing the selection.
+
+---
+
+## 4. Frontend Architecture & Folder Structure
+The frontend lives inside [`frontend/`](../frontend/) and follows unidirectional data flow, with [`App.jsx`](../frontend/src/App.jsx) acting as the shared state owner:
 
 ```text
 frontend/
 ├── public/
+│   ├── favicon.svg
+│   └── icons.svg
 ├── src/
 │   ├── components/
 │   │   ├── Sidebar.jsx
@@ -28,63 +49,98 @@ frontend/
 │   ├── main.jsx
 │   └── styles.css
 ├── index.html
-├── vite.config.js
-└── package.json
+├── package.json
+└── vite.config.js
 ```
-
-`App.jsx` acts as the central state owner and coordinates communication between the dark charcoal navigation sidebar (`Sidebar`) and the white central study workspace (`ChatWindow`).
 
 ---
 
-## 3. Component Responsibilities
+## 5. Component Responsibilities
 
 | Component | Responsibility |
 |---|---|
-| [`App.jsx`](../frontend/src/App.jsx) | Holds shared application state (`activeSection`, `conversations`, `activeConversationId`, `messages`, `inputText`, `searchQuery`, `selectedDocument`, `selectedFile`, `isSidebarOpen`) and passes state + callbacks down via props. |
-| [`Sidebar.jsx`](../frontend/src/components/Sidebar.jsx) | Renders the product logo and title, **New Chat** button, section navigation (**My Conversations**, **My Study Materials**, **Recent Activity**), conversation history list, `DocumentPanel`, and student profile footer. Behaves as a persistent panel on desktop and a slide-out drawer on mobile. |
-| [`DocumentPanel.jsx`](../frontend/src/components/DocumentPanel.jsx) | Provides a controlled search input and filters sample study documents using `.filter()`, rendering each item with `.map()` and stable `key` props, and highlighting the selected document. |
-| [`ChatWindow.jsx`](../frontend/src/components/ChatWindow.jsx) | Renders the workspace header (with mobile menu button and selected-document badge), conditionally displays `WelcomeScreen` or `MessageBubble` history, auto-scrolls to the newest message, and hosts `FilePicker` + `ChatInput`. |
-| [`WelcomeScreen.jsx`](../frontend/src/components/WelcomeScreen.jsx) | Displays the `"What shall we study today?"` heading, description, active document/file context pills, and `SuggestionCards`. |
-| [`SuggestionCards.jsx`](../frontend/src/components/SuggestionCards.jsx) | Renders the four study prompt cards (**Summarize Notes**, **Explain Concepts**, **Practice Questions**, **Find Information**). Clicking a card populates `ChatInput` without fabricating an AI reply. |
-| [`MessageBubble.jsx`](../frontend/src/components/MessageBubble.jsx) | Renders individual user and assistant-notice messages with distinct visual styling, sender labels, and timestamps. |
-| [`ChatInput.jsx`](../frontend/src/components/ChatInput.jsx) | Rounded multiline message composer supporting `Enter` to send, `Shift + Enter` for a newline, attachment toggle, and disabled send button when input is empty/whitespace. |
-| [`FilePicker.jsx`](../frontend/src/components/FilePicker.jsx) | Browser-local file selector accepting only `.pdf` and `.txt` files, displaying filename and human-readable file size, validating unsupported formats, and allowing file clearing. |
+| [`App.jsx`](../frontend/src/App.jsx) | Owns shared application state and coordinates data/callbacks between `Sidebar` and `ChatWindow`. |
+| [`Sidebar.jsx`](../frontend/src/components/Sidebar.jsx) | Renders branding, **New Chat** button, section navigation, conversation history, `DocumentPanel`, and student profile footer. |
+| [`DocumentPanel.jsx`](../frontend/src/components/DocumentPanel.jsx) | Controlled search input + `.filter()` + `.map()` rendering of study materials with selection highlighting. |
+| [`ChatWindow.jsx`](../frontend/src/components/ChatWindow.jsx) | Workspace header, conditional rendering of `WelcomeScreen` vs. `MessageBubble` log, auto-scroll `useEffect`, `FilePicker` toggle, and `ChatInput`. |
+| [`WelcomeScreen.jsx`](../frontend/src/components/WelcomeScreen.jsx) | Renders `"What shall we study today?"`, active document/file pills, and `SuggestionCards`. |
+| [`SuggestionCards.jsx`](../frontend/src/components/SuggestionCards.jsx) | Maps `suggestionCardsData` into 4 clickable prompt cards. |
+| [`MessageBubble.jsx`](../frontend/src/components/MessageBubble.jsx) | Displays individual user or assistant-notice messages with avatar, sender name, timestamp, and text. |
+| [`ChatInput.jsx`](../frontend/src/components/ChatInput.jsx) | Controlled multiline `<textarea>`, attachment toggle button, and form submit / `Enter` key handling. |
+| [`FilePicker.jsx`](../frontend/src/components/FilePicker.jsx) | Browser-local `.pdf`/`.txt` input with extension/MIME validation, human-readable size formatting, and clear button. |
 
 ---
 
-## 4. React Concepts Implemented
-1. **JSX:** Declarative UI markup combining HTML-like syntax with JavaScript expressions.
-2. **Functional Components:** Every UI unit is implemented as a focused functional component.
-3. **Props & Component Composition:** Parent components pass data and event callbacks down to reusable child components (`Sidebar` → `DocumentPanel`, `ChatWindow` → `WelcomeScreen` → `SuggestionCards`).
-4. **JavaScript ES Modules:** Clean `import`/`export` separation across `src/components/` and `src/data/`.
-5. **Arrays, `map()`, `filter()`, and Stable Keys:** Dynamic rendering of conversations, activities, suggestion cards, messages, and filtered study documents with unique, stable `key` props (`doc.id`, `msg.id`, `conv.id`, `item.id`).
-6. **Conditional Rendering:** Switching between `WelcomeScreen` and message history, toggling sidebar sections, showing/hiding `FilePicker`, and displaying validation errors.
-7. **`useState` Hook & Lifting State Up:** Managing interactive UI state in `App.jsx` and local UI toggles in `ChatWindow.jsx` / `FilePicker.jsx`.
-8. **Controlled Inputs & Form Submission:** Binding `<input>` and `<textarea>` values to React state (`value` + `onChange`) and handling `onSubmit` / `onKeyDown`.
+## 6. Props Explanation
+Data flows down from parent components to child components, while user actions flow back up through callback props:
+
+- **`App.jsx` → `Sidebar.jsx`:**
+  - Data props: `isOpen`, `activeSection`, `conversations`, `activeConversationId`, `documents`, `searchQuery`, `selectedDocument`, `activities`.
+  - Callback props: `onClose`, `onSelectSection`, `onNewChat`, `onSelectConversation`, `onSearchChange`, `onSelectDocument`.
+- **`Sidebar.jsx` → `DocumentPanel.jsx`:**
+  - Passes `documents`, `searchQuery`, `onSearchChange`, `selectedDocument`, `onSelectDocument`.
+- **`App.jsx` → `ChatWindow.jsx`:**
+  - Data props: `conversationTitle`, `messages`, `suggestions`, `inputText`, `selectedDocument`, `selectedFile`.
+  - Callback props: `onOpenSidebar`, `onInputChange`, `onSendMessage`, `onSelectSuggestion`, `onClearDocument`, `onSelectFile`, `onClearFile`.
+- **`ChatWindow.jsx` → `WelcomeScreen.jsx` → `SuggestionCards.jsx`:**
+  - Passes `suggestions` and `onSelectSuggestion` so clicking a card updates `inputText` in `App.jsx`.
+- **`ChatWindow.jsx` → `ChatInput.jsx`:**
+  - Passes `inputText`, `onInputChange`, `onSendMessage`, `isFilePickerOpen`, `onToggleFilePicker`, `hasSelectedFile`.
+- **`ChatWindow.jsx` → `FilePicker.jsx`:**
+  - Passes `selectedFile`, `onSelectFile`, `onClearFile`.
 
 ---
 
-## 5. State Management Explanation
-State is lifted to [`App.jsx`](../frontend/src/App.jsx) whenever multiple sibling components need access to it:
-- `activeSection` controls which sidebar list (**My Conversations** or **Recent Activity**) is expanded alongside **Uploaded Study Materials**.
-- `activeConversationId` and `messages` track the current chat session. Clicking **New Chat** resets `activeConversationId` to `null` and `messages` to `[]`, returning the user to the Welcome Screen.
-- `inputText` is shared between `SuggestionCards` (which populates the prompt) and `ChatInput` (which edits and submits it).
-- `searchQuery` and `selectedDocument` connect `DocumentPanel` in the sidebar with `WelcomeScreen` and the workspace header chip.
-- `selectedFile` connects `FilePicker` with `WelcomeScreen` and the attachment button state.
-- `isSidebarOpen` controls the mobile/tablet slide-over drawer.
+## 7. `useState` Explanation
+Every interactive state variable in the application is managed with `useState`:
+
+| State Variable | Owner | Purpose | Components Depending on It |
+|---|---|---|---|
+| `activeSection` | `App.jsx` | Tracks `'conversations'`, `'materials'`, or `'activity'` in the sidebar. | `Sidebar` |
+| `conversations` | `App.jsx` | Stores the list of sample and newly created conversations. | `Sidebar`, `App` |
+| `activeConversationId` | `App.jsx` | Tracks the selected conversation (`null` for a new chat). | `Sidebar`, `ChatWindow` |
+| `messages` | `App.jsx` | Holds the active conversation's message array. | `ChatWindow`, `WelcomeScreen`, `MessageBubble` |
+| `inputText` | `App.jsx` | Controlled value of the chat composer `<textarea>`. | `ChatInput`, `SuggestionCards` |
+| `searchQuery` | `App.jsx` | Controlled value of the study material search input. | `DocumentPanel` |
+| `selectedDocument` | `App.jsx` | Currently selected sample document object or `null`. | `DocumentPanel`, `ChatWindow`, `WelcomeScreen` |
+| `selectedFile` | `App.jsx` | Metadata (`name`, `size`, `formattedSize`, `type`) of the local file. | `FilePicker`, `ChatWindow`, `WelcomeScreen`, `ChatInput` |
+| `isSidebarOpen` | `App.jsx` | Controls mobile/tablet drawer visibility. | `Sidebar`, `ChatWindow` |
+| `isFilePickerOpen` | `ChatWindow.jsx` | Local UI toggle for expanding/collapsing `FilePicker`. | `ChatWindow`, `ChatInput` |
+| `errorMessage`, `inputKey` | `FilePicker.jsx` | Validation error text and input reset key after clearing/rejecting files. | `FilePicker` |
+
+Calling any state setter (e.g., `setMessages`, `setInputText`, `setSearchQuery`) schedules a React re-render of the owning component and its affected children.
 
 ---
 
-## 6. User Interactions
-- **New Chat:** Clears active conversation and returns to `"What shall we study today?"`.
-- **Sidebar Navigation:** Switches between **My Conversations**, **My Study Materials**, and **Recent Activity**; clicking a conversation loads its messages.
-- **Suggestion Cards:** Clicking any of the four cards fills the message composer with a relevant study prompt.
-- **Message Submission:** Submitting a non-empty message appends the user message with a timestamp plus an honest prototype notice explaining that AI integration is planned for a future milestone. Empty or whitespace-only submissions are blocked.
-- **Document Search & Selection:** Typing in the sidebar search box filters documents in real time; clicking a document toggles its selection and displays it in the workspace header.
+## 8. `useEffect` Explanation (Actual Code)
+The application uses a single `useEffect` hook in [`ChatWindow.jsx`](../frontend/src/components/ChatWindow.jsx):
+
+```jsx
+const messagesEndRef = useRef(null);
+
+useEffect(() => {
+  if (messages.length > 0 && messagesEndRef.current) {
+    messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+  }
+}, [messages]);
+```
+
+- **Side Effect Handled:** Smoothly scrolls the chat log container to the bottom (`messagesEndRef`) so the newest message is always visible.
+- **Why It Is Necessary:** DOM scrolling is an imperative browser side effect that must run *after* React commits the updated `messages` list to the DOM.
+- **Dependency Array (`[messages]`):** Ensures the effect runs after initial mount and whenever `messages` changes (such as sending a message or switching conversations), rather than on unrelated keystrokes in `inputText`.
+- **Cleanup:** No cleanup function is needed because `scrollIntoView` is a one-time DOM call with no subscriptions, timers, or event listeners.
 
 ---
 
-## 7. File Selection Implementation
+## 9. State Management Across Components
+State is **lifted up** to `App.jsx` whenever sibling components need to stay synchronized:
+- **Suggestion Cards → Chat Composer:** Clicking a card in `SuggestionCards` calls `onSelectSuggestion(prompt)` → `setInputText(prompt)` in `App.jsx` → updates the controlled `value` in `ChatInput`.
+- **Document Selection → Workspace Header:** Clicking a document in `DocumentPanel` calls `handleSelectDocument(doc)` in `App.jsx` → updates `selectedDocument` → renders the active document chip in `ChatWindow` and `WelcomeScreen`.
+- **Message Submission:** Submitting `ChatInput` triggers `handleSendMessage()` in `App.jsx`, which appends both the user message and the prototype notice immutably (`[...messages, userMessage, noticeMessage]`) and updates `conversations`.
+
+---
+
+## 10. Local File Selection Implementation
 [`FilePicker.jsx`](../frontend/src/components/FilePicker.jsx) uses a labelled `<input type="file" accept=".pdf,.txt,application/pdf,text/plain" />`:
 - Validates both file extension (`.pdf`, `.txt`) and MIME type (`application/pdf`, `text/plain`).
 - Rejects unsupported files with an accessible `role="alert"` error message and resets the input.
@@ -94,7 +150,7 @@ State is lifted to [`App.jsx`](../frontend/src/App.jsx) whenever multiple siblin
 
 ---
 
-## 8. Responsive Design Decisions
+## 11. Responsive Design Decisions
 - **Desktop (`> 900px`):** Flex layout with a persistent `296px` dark charcoal sidebar and a fluid light-theme workspace.
 - **Tablet & Mobile (`<= 900px` and `<= 640px`):**
   - Sidebar transitions into an off-canvas slide-over drawer with a backdrop overlay and hamburger toggle in the workspace header.
@@ -103,20 +159,37 @@ State is lifted to [`App.jsx`](../frontend/src/App.jsx) whenever multiple siblin
 
 ---
 
-## 9. Frontend-Only Limitations
-- No backend server, database persistence, or user authentication.
-- Conversations and newly sent messages exist in React memory for the current browser session only.
-- No real AI/LLM API calls or server-side PDF/TXT parsing are connected yet; submitted prompts receive a clear prototype notice rather than fabricated AI answers.
+## 12. Local Setup, Dev Server & Production Build
+
+```powershell
+# 1. Navigate to the frontend directory
+cd frontend
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the Vite development server (http://localhost:5173/)
+npm run dev
+
+# 4. Build for production (outputs to frontend/dist/)
+npm run build
+```
 
 ---
 
-## 10. Testing Results
-- **Production Build:** `npm run build` (`vite build`) completed cleanly in `146ms` (`26 modules transformed`, 0 errors).
-- **Dev Server & Browser Verification:** Verified live rendering on `http://localhost:5173/` across desktop (`1440x900`) and mobile (`500x844`) viewports with genuine screenshots saved in [`docs/screenshots/`](./screenshots/).
-- **Week 1 Regression Check:** All Week 1 Python files (`week-01/`) and unit tests (`tests/`) remain untouched.
+## 13. Testing Performed & Known Limitations
+- **Production Build:** `npm run build` (`vite build`) completed cleanly in `454ms` (`26 modules transformed`, 0 errors), generating `dist/index.html`, `dist/assets/index-*.css`, and `dist/assets/index-*.js`.
+- **Dev Server Verification:** Verified Vite dev server serves `http://localhost:5173/` with HTTP `200`.
+- **Screenshots:** Genuine desktop (`1440x900`) and mobile (`500x844`) screenshots captured in [`docs/screenshots/`](./screenshots/).
+- **Week 1 Preservation:** All Week 1 Python files (`week-01/`) and unit tests (`tests/`) remain untouched.
+- **Known Limitations:** Frontend-only prototype; no backend server, database persistence, authentication, or real AI/LLM responses yet.
 
 ---
 
-## 11. Issues Encountered and Resolutions
-1. **Vite Template Scaffolding:** `npm create vite@latest -- --template react` with `create-vite@9.4.0` initially scaffolded a vanilla TypeScript template. Resolved by removing TypeScript files, installing `react`, `react-dom`, and `@vitejs/plugin-react`, adding `vite.config.js`, and configuring `index.html` for `/src/main.jsx`.
-2. **Mobile Horizontal Overflow:** Initial mobile screenshot (`390x844`) showed right-edge clipping because `.composer-textarea` inside a flex container lacked `min-width: 0`. Resolved by adding `min-width: 0; width: 100%;` to `.composer-textarea`, `.chat-composer`, and `.chat-workspace`, and verified clean mobile rendering.
+## 14. Screenshots
+
+### Desktop View
+![Desktop View](./screenshots/desktop.png)
+
+### Mobile View
+![Mobile View](./screenshots/mobile.png)

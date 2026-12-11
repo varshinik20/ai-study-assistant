@@ -49,9 +49,44 @@ The **AI Study Material Assistant** is being developed as an 8-week capstone pro
 ai-study-assistant/
 ├── .gitignore
 ├── README.md
+├── backend/
+│   ├── main.py
+│   └── requirements.txt
 ├── docs/
 │   ├── architecture.md
-│   └── project-proposal.md
+│   ├── project-proposal.md
+│   ├── week-02-demo-guide.md
+│   ├── week-02-frontend.md
+│   ├── week-02-interview-preparation.md
+│   ├── week-03-backend.md
+│   ├── week-03-demo-guide.md
+│   ├── week-03-interview-preparation.md
+│   └── screenshots/
+│       ├── desktop.png
+│       ├── mobile.png
+│       ├── swagger-ui.png
+│       └── week3-frontend.png
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ChatInput.jsx
+│   │   │   ├── ChatWindow.jsx
+│   │   │   ├── DocumentPanel.jsx
+│   │   │   ├── FilePicker.jsx
+│   │   │   ├── MessageBubble.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   ├── SuggestionCards.jsx
+│   │   │   └── WelcomeScreen.jsx
+│   │   ├── data/
+│   │   │   ├── sampleConversations.js
+│   │   │   └── sampleDocuments.js
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
 ├── tests/
 │   ├── __init__.py
 │   └── test_analyzer.py
@@ -195,5 +230,93 @@ All tests execute inside isolated temporary directories to protect actual projec
 
 ## Documentation Links
 
-- [Project Proposal](file:///D:/Study%20Notes%20Analyzer/docs/project-proposal.md): Outlines the problem statement, measurable objectives, functional/non-functional requirements, and project roadmap.
-- [System Architecture](file:///D:/Study%20Notes%20Analyzer/docs/architecture.md): Contains the system component design, data flow pipelines, technology stack, and Mermaid architecture diagram.
+- [Project Proposal](./docs/project-proposal.md): Outlines the problem statement, measurable objectives, functional/non-functional requirements, and project roadmap.
+- [System Architecture](./docs/architecture.md): Contains the system component design, data flow pipelines, technology stack, and Mermaid architecture diagram.
+- [Week 2 Frontend Documentation](./docs/week-02-frontend.md): Detailed guide to the React + Vite frontend architecture, React concepts (`useState`, `useEffect`, props, state lifting), and testing results.
+- [Week 2 Live Demo Guide](./docs/week-02-demo-guide.md): 5–7 minute demonstration script covering UI walkthrough, code architecture, and Git workflow.
+- [Week 2 Interview & Mentor Preparation](./docs/week-02-interview-preparation.md): 24 Q&As grounded in the actual Week 2 React implementation.
+- [Week 3 Backend Documentation](./docs/week-03-backend.md): FastAPI architecture, Pydantic validation, CORS, `fetch()` integration, and API testing results.
+- [Week 3 Live Demo Guide](./docs/week-03-demo-guide.md): 5–7 minute demonstration script for the FastAPI backend and React integration.
+- [Week 3 Interview & Mentor Preparation](./docs/week-03-interview-preparation.md): 25 Q&As grounded in the actual Week 3 FastAPI + React implementation.
+
+---
+
+## Week 2 Progress – React Frontend Prototype
+
+### Overview
+In Week 2, the first working frontend prototype of **AI Study Material Assistant** was built using **React, JavaScript (JSX), Vite, and standard CSS**. It provides a ChatGPT-inspired light-theme study workspace with a dark charcoal sidebar, interactive prompt suggestion cards, study material search and selection, browser-local PDF/TXT file picking, and responsive desktop/mobile layouts.
+
+### Frontend Technology Stack
+- **UI Library:** React (Functional Components, Hooks `useState`)
+- **Language:** JavaScript (ES Modules, JSX)
+- **Build Tool:** Vite (`@vitejs/plugin-react`)
+- **Styling:** Standard CSS (Flexbox, CSS Grid, Media Queries)
+
+### Installation & Running the Frontend
+
+```powershell
+# Navigate to the frontend directory
+cd frontend
+
+# Install dependencies
+npm install
+
+# Start the Vite development server
+npm run dev
+```
+
+Open `http://localhost:5173/` in your browser.
+
+### Production Build
+
+```powershell
+cd frontend
+npm run build
+```
+
+### Screenshots
+
+#### Desktop View
+![Desktop View](./docs/screenshots/desktop.png)
+
+#### Mobile View
+![Mobile View](./docs/screenshots/mobile.png)
+
+### Week 2 Implementation Status
+- **Status:** Completed (Frontend-only prototype; AI responses, backend API, and database persistence are planned for upcoming weeks).
+
+---
+
+## Week 3 Progress – FastAPI Backend & React Integration
+
+### Overview
+In Week 3, a Python **FastAPI** backend (`backend/main.py`) was implemented and connected to the React frontend via `fetch()`. It provides in-memory study document management (`GET /documents`, `POST /documents`), a temporary mock chat endpoint (`POST /chat`), Pydantic request validation, and explicit CORS configuration for the React dev server.
+
+### Backend Technology Stack
+- **Framework:** FastAPI (`0.162.5`)
+- **ASGI Server:** Uvicorn (`0.54.0`)
+- **Validation:** Pydantic (`2.14.4`)
+
+### Backend Setup & Running (Windows PowerShell)
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+
+- **Backend API:** `http://127.0.0.1:8000`
+- **Swagger UI:** `http://127.0.0.1:8000/docs`
+
+### Week 3 Screenshots
+
+#### FastAPI Swagger UI
+![FastAPI Swagger UI](./docs/screenshots/swagger-ui.png)
+
+#### React Frontend Connected to FastAPI
+![React Frontend with FastAPI Documents](./docs/screenshots/week3-frontend.png)
+
+### Week 3 Implementation Status
+- **Status:** Completed (In-memory Python list storage + temporary mock `/chat` endpoint; database persistence and real LLM integration are planned for upcoming weeks).

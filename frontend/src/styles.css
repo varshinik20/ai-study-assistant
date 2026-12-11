@@ -365,8 +365,33 @@ textarea:focus-visible {
   font-size: 0.8rem;
 }
 
-.add-document-input::placeholder {
+.add-document-input::placeholder,
+.add-document-textarea::placeholder {
   color: var(--sidebar-muted);
+}
+
+.add-document-file-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--sidebar-muted);
+}
+
+.add-document-file-input {
+  font-size: 0.72rem;
+  color: var(--sidebar-text);
+  max-width: 100%;
+}
+
+.add-document-textarea {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--sidebar-border);
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  font-size: 0.78rem;
+  resize: vertical;
 }
 
 .add-document-row {
@@ -874,6 +899,84 @@ textarea:focus-visible {
 
 .message-text {
   margin: 0;
+}
+
+.message-formatted {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.message-heading {
+  margin: 4px 0 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.message-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.message-inline-code {
+  background-color: #e5e7eb;
+  color: #111827;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 0.85em;
+}
+
+.message-code-block {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: #111827;
+  color: #f3f4f6;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 0.83rem;
+  overflow-x: auto;
+}
+
+.message-table-wrap {
+  overflow-x: auto;
+}
+
+.message-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  background-color: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--workspace-border);
+}
+
+.message-table th,
+.message-table td {
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--workspace-border);
+  border-right: 1px solid var(--workspace-border);
+}
+
+.message-table th {
+  background-color: var(--workspace-subtle);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.message-table tr:last-child td {
+  border-bottom: none;
+}
+
+.message-table th:last-child,
+.message-table td:last-child {
+  border-right: none;
 }
 
 /* Workspace Footer (FilePicker + Composer) */

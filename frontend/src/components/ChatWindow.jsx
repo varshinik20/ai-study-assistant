@@ -60,7 +60,7 @@ function ChatWindow({
             <span className="header-title">
               {conversationTitle || 'New Study Session'}
             </span>
-            <span className="prototype-badge">FastAPI Connected • Mock AI</span>
+            <span className="prototype-badge">FastAPI + LLM</span>
           </div>
         </div>
 
@@ -97,7 +97,7 @@ function ChatWindow({
             ))}
             {isChatLoading && (
               <p className="chat-loading-indicator">
-                Waiting for mock response from FastAPI...
+                Generating answer...
               </p>
             )}
             {chatError && (

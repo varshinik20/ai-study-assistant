@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { API_BASE_URL } from '../config/api';
 
 function formatFileSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -14,11 +15,25 @@ function isSupportedFile(file) {
   return hasValidExtension && hasValidMime;
 }
 
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const base64 = result.includes(',') ? result.split(',')[1] : result;
+      resolve(base64);
+    };
+    reader.onerror = () => reject(new Error('Failed to read file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 function FilePicker({ selectedFile, onSelectFile, onClearFile }) {
   const [errorMessage, setErrorMessage] = useState('');
+  const [isExtracting, setIsExtracting] = useState(false);
   const [inputKey, setInputKey] = useState(0);
 
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
     const files = event.target.files;
 
     if (!files || files.length === 0) {
@@ -39,11 +54,40 @@ function FilePicker({ selectedFile, onSelectFile, onClearFile }) {
     }
 
     setErrorMessage('');
+    const isPdf = file.name.toLowerCase().endsWith('.pdf');
+    let extractedContent = '';
+
+    if (isPdf) {
+      setIsExtracting(true);
+      try {
+        const contentBase64 = await readFileAsBase64(file);
+        const response = await fetch(`${API_BASE_URL}/extract-text`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: file.name,
+            content_base64: contentBase64,
+          }),
+        });
+        if (response.ok) {
+          const data = await response.json();
+          extractedContent = data.text || '';
+        }
+      } catch {
+        // Keep file selected even if text extraction fails
+      } finally {
+        setIsExtracting(false);
+      }
+    } else {
+      extractedContent = (await file.text()).slice(0, 20000);
+    }
+
     onSelectFile({
       name: file.name,
       size: file.size,
       formattedSize: formatFileSize(file.size),
-      type: file.name.toLowerCase().endsWith('.pdf') ? 'PDF' : 'TXT',
+      type: isPdf ? 'PDF' : 'TXT',
+      content: extractedContent,
     });
   };
 
@@ -59,7 +103,9 @@ function FilePicker({ selectedFile, onSelectFile, onClearFile }) {
         <label htmlFor="local-file-input" className="file-picker-label">
           Select a local study file (PDF or TXT)
         </label>
-        <span className="file-picker-note">Browser-local only</span>
+        <span className="file-picker-note">
+          {isExtracting ? 'Reading file...' : 'Used as chat context'}
+        </span>
       </div>
 
       <div className="file-picker-controls">
@@ -70,6 +116,7 @@ function FilePicker({ selectedFile, onSelectFile, onClearFile }) {
           accept=".pdf,.txt,application/pdf,text/plain"
           className="file-picker-input"
           onChange={handleFileChange}
+          disabled={isExtracting}
         />
 
         {selectedFile ? (

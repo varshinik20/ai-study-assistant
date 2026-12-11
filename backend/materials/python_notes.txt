@@ -1,0 +1,20 @@
+# Python Programming – Study Notes
+
+## 1. Overview
+Python is a high-level, interpreted, dynamically typed programming language known for its readable syntax and rich ecosystem. It is widely used in Artificial Intelligence, Machine Learning, web development (FastAPI, Django), automation, and data analysis.
+
+## 2. Core Data Structures
+- **List (`list`):** Ordered, mutable collection defined with square brackets, e.g., `scores = [85, 90, 95]`. Supports indexing, slicing, `.append()`, and list comprehensions.
+- **Tuple (`tuple`):** Ordered, immutable collection defined with parentheses, e.g., `coords = (10, 20)`. Useful for fixed records.
+- **Set (`set`):** Unordered collection of unique elements, e.g., `tags = {"ai", "ml"}`. Fast membership testing (`in`) and set operations (union, intersection).
+- **Dictionary (`dict`):** Key-value mapping, e.g., `student = {"name": "Varshini", "week": 4}`. Provides O(1) average lookup by key.
+
+## 3. Control Flow & Functions
+- **Conditionals:** `if`, `elif`, `else` control branching based on boolean expressions.
+- **Loops:** `for` loops iterate over sequences/iterables; `while` loops repeat while a condition remains true.
+- **Functions:** Defined with `def`, accept parameters, return values with `return`, and promote modular, reusable code.
+
+## 4. File Handling & Standard Library
+- Always use `with open(path, "r", encoding="utf-8") as file:` so files close automatically even if an error occurs.
+- Use `pathlib.Path` for cross-platform, script-relative file paths (`Path(__file__).resolve().parent`).
+- Built-in modules such as `os`, `json`, `unittest`, and `datetime` allow building robust CLI tools and automated test suites without external dependencies.

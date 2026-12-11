@@ -88,7 +88,7 @@ function ChatInput({
         </button>
       </div>
       <p className="composer-disclaimer">
-        Week 3 FastAPI Integration — Replies come from the temporary backend mock endpoint (/chat). Real AI is planned for a future milestone.
+        Powered by FastAPI + AI. Select a study material or attach a PDF/TXT file for grounded answers.
       </p>
     </form>
   );

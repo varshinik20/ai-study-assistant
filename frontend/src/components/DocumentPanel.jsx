@@ -1,4 +1,18 @@
 import { useState } from 'react';
+import { API_BASE_URL } from '../config/api';
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const base64 = result.includes(',') ? result.split(',')[1] : result;
+      resolve(base64);
+    };
+    reader.onerror = () => reject(new Error('Failed to read file.'));
+    reader.readAsDataURL(file);
+  });
+}
 
 function DocumentPanel({
   documents,
@@ -15,6 +29,9 @@ function DocumentPanel({
 }) {
   const [newTitle, setNewTitle] = useState('');
   const [newFileType, setNewFileType] = useState('PDF');
+  const [newContent, setNewContent] = useState('');
+  const [isExtractingFile, setIsExtractingFile] = useState(false);
+  const [fileInputKey, setFileInputKey] = useState(0);
   const [formValidationError, setFormValidationError] = useState('');
 
   const filteredDocuments = documents.filter((doc) => {
@@ -26,6 +43,51 @@ function DocumentPanel({
     );
   });
 
+  const handleFileUploadForDoc = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith('.pdf') && !lower.endsWith('.txt')) {
+      setFormValidationError('Only .pdf and .txt files are supported.');
+      setFileInputKey((prev) => prev + 1);
+      return;
+    }
+
+    setFormValidationError('');
+    if (!newTitle.trim()) {
+      setNewTitle(file.name);
+    }
+    setNewFileType(lower.endsWith('.pdf') ? 'PDF' : 'TXT');
+
+    if (lower.endsWith('.txt')) {
+      const text = await file.text();
+      setNewContent(text.slice(0, 20000));
+    } else {
+      setIsExtractingFile(true);
+      try {
+        const contentBase64 = await readFileAsBase64(file);
+        const response = await fetch(`${API_BASE_URL}/extract-text`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: file.name,
+            content_base64: contentBase64,
+          }),
+        });
+        if (!response.ok) {
+          throw new Error('Could not extract text from this PDF.');
+        }
+        const data = await response.json();
+        setNewContent(data.text || '');
+      } catch (err) {
+        setFormValidationError(err.message || 'Failed to read PDF content.');
+      } finally {
+        setIsExtractingFile(false);
+      }
+    }
+  };
+
   const handleAddSubmit = async (event) => {
     event.preventDefault();
     const trimmedTitle = newTitle.trim();
@@ -35,10 +97,16 @@ function DocumentPanel({
     }
 
     setFormValidationError('');
-    const success = await onAddDocument(trimmedTitle, newFileType);
+    const success = await onAddDocument(
+      trimmedTitle,
+      newFileType,
+      newContent.trim()
+    );
     if (success) {
       setNewTitle('');
       setNewFileType('PDF');
+      setNewContent('');
+      setFileInputKey((prev) => prev + 1);
     }
   };
 
@@ -58,8 +126,35 @@ function DocumentPanel({
             setNewTitle(event.target.value);
             if (formValidationError) setFormValidationError('');
           }}
-          disabled={isAddingDocument}
+          disabled={isAddingDocument || isExtractingFile}
         />
+
+        <label htmlFor="new-document-file" className="add-document-file-label">
+          <span>{isExtractingFile ? 'Extracting file text...' : 'Upload PDF/TXT (optional):'}</span>
+          <input
+            key={fileInputKey}
+            id="new-document-file"
+            type="file"
+            accept=".pdf,.txt,application/pdf,text/plain"
+            className="add-document-file-input"
+            onChange={handleFileUploadForDoc}
+            disabled={isAddingDocument || isExtractingFile}
+          />
+        </label>
+
+        <label htmlFor="new-document-content" className="sr-only">
+          Study material content
+        </label>
+        <textarea
+          id="new-document-content"
+          rows={2}
+          className="add-document-textarea"
+          placeholder="Paste study notes content (or upload file above)..."
+          value={newContent}
+          onChange={(event) => setNewContent(event.target.value)}
+          disabled={isAddingDocument || isExtractingFile}
+        />
+
         <div className="add-document-row">
           <label htmlFor="new-document-type" className="sr-only">
             File type
@@ -69,7 +164,7 @@ function DocumentPanel({
             className="add-document-select"
             value={newFileType}
             onChange={(event) => setNewFileType(event.target.value)}
-            disabled={isAddingDocument}
+            disabled={isAddingDocument || isExtractingFile}
           >
             <option value="PDF">PDF</option>
             <option value="TXT">TXT</option>
@@ -77,7 +172,7 @@ function DocumentPanel({
           <button
             type="submit"
             className="add-document-btn"
-            disabled={isAddingDocument}
+            disabled={isAddingDocument || isExtractingFile}
           >
             {isAddingDocument ? 'Adding...' : 'Add Document'}
           </button>

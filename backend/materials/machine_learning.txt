@@ -1,0 +1,26 @@
+# Machine Learning – Study Notes
+
+## 1. What is Machine Learning?
+Machine Learning (ML) is a branch of Artificial Intelligence that enables computer systems to learn patterns from historical data and make predictions or decisions without being explicitly programmed with hard-coded rules. Instead of writing `if-else` logic for every scenario, an ML algorithm optimizes model parameters to minimize prediction error on training data.
+
+## 2. Core Types of Machine Learning
+### A. Supervised Learning
+Supervised learning trains models on **labeled datasets**, where every input feature vector X is paired with a known target output Y.
+- **Classification:** Predicts discrete categories or classes (e.g., spam vs. not spam, disease diagnosis). Common algorithms: Logistic Regression, Decision Trees, Random Forests, Support Vector Machines (SVM), k-Nearest Neighbors (k-NN).
+- **Regression:** Predicts continuous numerical values (e.g., house prices, temperature forecasting). Common algorithms: Linear Regression, Ridge/Lasso Regression, Gradient Boosted Trees.
+
+### B. Unsupervised Learning
+Unsupervised learning works with **unlabeled data** to discover hidden structure, groupings, or compressed representations.
+- **Clustering:** Groups similar data points together (e.g., customer segmentation using k-Means Clustering, DBSCAN, Hierarchical Clustering).
+- **Dimensionality Reduction:** Compresses high-dimensional features while preserving important variance (e.g., Principal Component Analysis - PCA, t-SNE).
+
+### C. Reinforcement Learning
+An agent learns by interacting with an environment, taking actions, and receiving **rewards or penalties**. Over many episodes, the agent learns an optimal policy to maximize cumulative reward (e.g., game playing, robotics).
+
+## 3. Model Training, Evaluation & Pitfalls
+- **Train / Validation / Test Split:** Data is typically split (e.g., 70% train, 15% validation, 15% test) so model performance is evaluated on unseen data.
+- **Overfitting:** The model memorizes noise in the training set (high training accuracy, poor test accuracy). Mitigated using regularization (L1/L2), cross-validation, more data, or simpler models.
+- **Underfitting:** The model is too simple to capture underlying patterns (poor performance on both train and test sets).
+- **Key Metrics:**
+  - *Classification:* Accuracy, Precision, Recall, F1-Score, ROC-AUC.
+  - *Regression:* Mean Absolute Error (MAE), Mean Squared Error (MSE), Root Mean Squared Error (RMSE), R-squared.

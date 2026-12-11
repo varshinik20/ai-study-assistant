@@ -21,7 +21,10 @@ function mapApiDocument(doc) {
     apiId: doc.id,
     name: doc.title,
     type: doc.file_type,
-    date: 'Stored in FastAPI',
+    hasContent: Boolean(doc.has_content),
+    date: doc.has_content
+      ? `Ready • ${doc.char_count} chars`
+      : 'No content yet',
     icon: doc.file_type === 'PDF' ? '📄' : '📝',
   };
 }
@@ -103,14 +106,18 @@ function App() {
     setSelectedDocument((prev) => (prev && prev.id === doc.id ? null : doc));
   };
 
-  const handleAddDocument = async (title, fileType) => {
+  const handleAddDocument = async (title, fileType, content = '') => {
     setIsAddingDocument(true);
     setAddDocumentError('');
     try {
       const response = await fetch(`${API_BASE_URL}/documents`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, file_type: fileType }),
+        body: JSON.stringify({
+          title,
+          file_type: fileType,
+          content: content || null,
+        }),
       });
 
       const data = await response.json();
@@ -181,18 +188,39 @@ function App() {
     }
 
     try {
+      const activeDocId = !selectedFile && selectedDocument ? selectedDocument.apiId : null;
+      const activeDocTitle = selectedFile
+        ? selectedFile.name
+        : selectedDocument
+          ? selectedDocument.name
+          : null;
+      const activeDocContent = selectedFile ? selectedFile.content || null : null;
+
+      const conversationHistory = messages.slice(-10).map((msg) => ({
+        role: msg.sender === 'user' ? 'user' : 'assistant',
+        content: msg.text,
+      }));
+
       const response = await fetch(`${API_BASE_URL}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({
+          message: trimmed,
+          history: conversationHistory,
+          document_id: activeDocId,
+          document_title: activeDocTitle,
+          document_content: activeDocContent,
+        }),
       });
 
       const data = await response.json();
       if (!response.ok) {
         const detail =
-          Array.isArray(data.detail) && data.detail[0]?.msg
-            ? data.detail[0].msg
-            : `Backend error (HTTP ${response.status}).`;
+          typeof data.detail === 'string'
+            ? data.detail
+            : Array.isArray(data.detail) && data.detail[0]?.msg
+              ? data.detail[0].msg
+              : `Backend error (HTTP ${response.status}).`;
         throw new Error(detail);
       }
 
@@ -200,7 +228,7 @@ function App() {
       const assistantMessage = {
         id: `msg-${Date.now()}-assistant`,
         sender: 'assistant',
-        text: `[Temporary Mock Reply] ${data.reply}`,
+        text: data.reply,
         timestamp: replyTimestamp,
       };
 

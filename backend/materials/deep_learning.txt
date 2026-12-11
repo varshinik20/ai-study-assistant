@@ -1,0 +1,23 @@
+# Deep Learning – Study Notes
+
+## 1. Introduction to Deep Learning
+Deep Learning is a specialized subfield of Machine Learning based on **Artificial Neural Networks (ANNs)** with multiple hidden layers ("deep" architectures). Unlike traditional ML, which often relies on manual feature engineering, deep neural networks automatically learn hierarchical feature representations directly from raw data such as images, audio, and text.
+
+## 2. Building Blocks of a Neural Network
+- **Perceptron / Neuron:** Computes a weighted sum of inputs plus a bias (`z = w · x + b`), then passes it through a non-linear **activation function**.
+- **Activation Functions:**
+  - **ReLU (Rectified Linear Unit):** `f(x) = max(0, x)` — fast, reduces vanishing gradient issues, standard for hidden layers.
+  - **Sigmoid:** Maps values to `(0, 1)` — useful for binary classification output probabilities.
+  - **Softmax:** Converts logits into a probability distribution across multiple classes.
+- **Loss Function:** Measures how far the network's predictions are from the true targets (e.g., Cross-Entropy Loss for classification, MSE for regression).
+- **Backpropagation & Gradient Descent:** Computes gradients of the loss with respect to each weight using the chain rule and updates weights iteratively (using optimizers like **SGD** or **Adam**) to minimize loss.
+
+## 3. Major Deep Learning Architectures
+- **Convolutional Neural Networks (CNNs):** Use convolutional filters and pooling layers to extract spatial hierarchies (edges, textures, objects). Widely used in computer vision and medical imaging.
+- **Recurrent Neural Networks (RNNs) & LSTMs:** Maintain hidden state across time steps to model sequential data such as time series and speech, though they struggle with very long sequences.
+- **Transformers:** Rely on **Self-Attention** mechanisms to process entire sequences in parallel and capture long-range dependencies. Transformers power modern Large Language Models (LLMs) like GPT and BERT.
+
+## 4. Regularization Techniques
+- **Dropout:** Randomly disables a fraction of neurons during training to prevent co-adaptation and reduce overfitting.
+- **Batch Normalization:** Normalizes layer inputs across mini-batches to stabilize and speed up training.
+- **Early Stopping:** Halts training when validation loss stops improving.

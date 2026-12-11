@@ -49,13 +49,23 @@ The **AI Study Material Assistant** is being developed as an 8-week capstone pro
 ai-study-assistant/
 ├── .gitignore
 ├── README.md
+├── backend/
+│   ├── main.py
+│   └── requirements.txt
 ├── docs/
 │   ├── architecture.md
 │   ├── project-proposal.md
+│   ├── week-02-demo-guide.md
 │   ├── week-02-frontend.md
+│   ├── week-02-interview-preparation.md
+│   ├── week-03-backend.md
+│   ├── week-03-demo-guide.md
+│   ├── week-03-interview-preparation.md
 │   └── screenshots/
 │       ├── desktop.png
-│       └── mobile.png
+│       ├── mobile.png
+│       ├── swagger-ui.png
+│       └── week3-frontend.png
 ├── frontend/
 │   ├── public/
 │   ├── src/
@@ -225,6 +235,9 @@ All tests execute inside isolated temporary directories to protect actual projec
 - [Week 2 Frontend Documentation](./docs/week-02-frontend.md): Detailed guide to the React + Vite frontend architecture, React concepts (`useState`, `useEffect`, props, state lifting), and testing results.
 - [Week 2 Live Demo Guide](./docs/week-02-demo-guide.md): 5–7 minute demonstration script covering UI walkthrough, code architecture, and Git workflow.
 - [Week 2 Interview & Mentor Preparation](./docs/week-02-interview-preparation.md): 24 Q&As grounded in the actual Week 2 React implementation.
+- [Week 3 Backend Documentation](./docs/week-03-backend.md): FastAPI architecture, Pydantic validation, CORS, `fetch()` integration, and API testing results.
+- [Week 3 Live Demo Guide](./docs/week-03-demo-guide.md): 5–7 minute demonstration script for the FastAPI backend and React integration.
+- [Week 3 Interview & Mentor Preparation](./docs/week-03-interview-preparation.md): 25 Q&As grounded in the actual Week 3 FastAPI + React implementation.
 
 ---
 
@@ -271,3 +284,39 @@ npm run build
 
 ### Week 2 Implementation Status
 - **Status:** Completed (Frontend-only prototype; AI responses, backend API, and database persistence are planned for upcoming weeks).
+
+---
+
+## Week 3 Progress – FastAPI Backend & React Integration
+
+### Overview
+In Week 3, a Python **FastAPI** backend (`backend/main.py`) was implemented and connected to the React frontend via `fetch()`. It provides in-memory study document management (`GET /documents`, `POST /documents`), a temporary mock chat endpoint (`POST /chat`), Pydantic request validation, and explicit CORS configuration for the React dev server.
+
+### Backend Technology Stack
+- **Framework:** FastAPI (`0.162.5`)
+- **ASGI Server:** Uvicorn (`0.54.0`)
+- **Validation:** Pydantic (`2.14.4`)
+
+### Backend Setup & Running (Windows PowerShell)
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+
+- **Backend API:** `http://127.0.0.1:8000`
+- **Swagger UI:** `http://127.0.0.1:8000/docs`
+
+### Week 3 Screenshots
+
+#### FastAPI Swagger UI
+![FastAPI Swagger UI](./docs/screenshots/swagger-ui.png)
+
+#### React Frontend Connected to FastAPI
+![React Frontend with FastAPI Documents](./docs/screenshots/week3-frontend.png)
+
+### Week 3 Implementation Status
+- **Status:** Completed (In-memory Python list storage + temporary mock `/chat` endpoint; database persistence and real LLM integration are planned for upcoming weeks).

@@ -16,10 +16,16 @@ function Sidebar({
   activeConversationId,
   onSelectConversation,
   documents,
+  isDocumentsLoading,
+  documentsError,
+  onRetryFetchDocuments,
   searchQuery,
   onSearchChange,
   selectedDocument,
   onSelectDocument,
+  onAddDocument,
+  isAddingDocument,
+  addDocumentError,
   activities,
 }) {
   return (
@@ -157,10 +163,16 @@ function Sidebar({
             <h2 className="sidebar-section-title">Uploaded Study Materials</h2>
             <DocumentPanel
               documents={documents}
+              isLoading={isDocumentsLoading}
+              error={documentsError}
+              onRetryFetch={onRetryFetchDocuments}
               searchQuery={searchQuery}
               onSearchChange={onSearchChange}
               selectedDocument={selectedDocument}
               onSelectDocument={onSelectDocument}
+              onAddDocument={onAddDocument}
+              isAddingDocument={isAddingDocument}
+              addDocumentError={addDocumentError}
             />
           </div>
         </div>
@@ -172,7 +184,7 @@ function Sidebar({
             </div>
             <div className="profile-info">
               <span className="profile-name">Varshini K</span>
-              <span className="profile-role">Student • Week 2 Prototype</span>
+              <span className="profile-role">Student • Week 3 FastAPI</span>
             </div>
           </div>
         </footer>

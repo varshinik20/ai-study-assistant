@@ -2,11 +2,12 @@ function ChatInput({
   inputText,
   onInputChange,
   onSendMessage,
+  isSending,
   isFilePickerOpen,
   onToggleFilePicker,
   hasSelectedFile,
 }) {
-  const isSendDisabled = inputText.trim().length === 0;
+  const isSendDisabled = inputText.trim().length === 0 || isSending;
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -60,6 +61,7 @@ function ChatInput({
           value={inputText}
           onChange={(event) => onInputChange(event.target.value)}
           onKeyDown={handleKeyDown}
+          disabled={isSending}
         />
 
         <button
@@ -86,7 +88,7 @@ function ChatInput({
         </button>
       </div>
       <p className="composer-disclaimer">
-        Week 2 Frontend Prototype — AI responses are not connected yet and will be added in a future milestone.
+        Week 3 FastAPI Integration — Replies come from the temporary backend mock endpoint (/chat). Real AI is planned for a future milestone.
       </p>
     </form>
   );

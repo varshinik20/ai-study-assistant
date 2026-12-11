@@ -8,6 +8,8 @@ function ChatWindow({
   onOpenSidebar,
   conversationTitle,
   messages,
+  isChatLoading,
+  chatError,
   suggestions,
   inputText,
   onInputChange,
@@ -26,7 +28,7 @@ function ChatWindow({
     if (messages.length > 0 && messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages]);
+  }, [messages, isChatLoading]);
 
   return (
     <main className="chat-workspace">
@@ -58,7 +60,7 @@ function ChatWindow({
             <span className="header-title">
               {conversationTitle || 'New Study Session'}
             </span>
-            <span className="prototype-badge">Frontend Prototype</span>
+            <span className="prototype-badge">FastAPI Connected • Mock AI</span>
           </div>
         </div>
 
@@ -93,6 +95,16 @@ function ChatWindow({
             {messages.map((msg) => (
               <MessageBubble key={msg.id} message={msg} />
             ))}
+            {isChatLoading && (
+              <p className="chat-loading-indicator">
+                Waiting for mock response from FastAPI...
+              </p>
+            )}
+            {chatError && (
+              <p className="chat-error-banner" role="alert">
+                {chatError}
+              </p>
+            )}
             <div ref={messagesEndRef} />
           </div>
         )}
@@ -111,6 +123,7 @@ function ChatWindow({
           inputText={inputText}
           onInputChange={onInputChange}
           onSendMessage={onSendMessage}
+          isSending={isChatLoading}
           isFilePickerOpen={isFilePickerOpen}
           onToggleFilePicker={() => setIsFilePickerOpen((prev) => !prev)}
           hasSelectedFile={Boolean(selectedFile)}

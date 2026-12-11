@@ -10,36 +10,46 @@ The **AI Study Material Assistant** is being developed as an 8-week capstone pro
 
 ---
 
-## Features Currently Implemented (Week 1)
+## Milestone Progress (Weeks 1–3 Completed)
 
-- **OS-Independent Path Resolution:** Uses Python's `pathlib.Path` to resolve files relative to `main.py`, allowing reliable execution from any working directory.
-- **Text File Reading:** Safely reads text-based notes (`sample_notes.txt`) using UTF-8 encoding.
-- **Accurate Document Metrics:**
-  - Character count (total characters including whitespace).
-  - Word count.
-  - Line count.
-  - **Robust Paragraph Counting:** Accurately counts continuous non-empty text blocks, handling arbitrary blank lines and whitespace-only lines without false counts.
-- **Interactive Keyword Search & Validation:**
-  - Case-insensitive frequency count.
-  - Rejects empty strings and whitespace-only inputs with informative feedback.
-  - Prompts the user repeatedly until a valid keyword is provided.
-- **Automated Directory & Report Generation:**
-  - Automatically creates the output folder (`week-01/output/`).
-  - Exports a formatted summary report to `analysis_report.txt`.
-- **Comprehensive Unit Testing:** Automated test suite written in `unittest` covering edge cases for paths, keywords, and paragraph counting.
+| Milestone | Folder | Status | Summary |
+|---|---|---|---|
+| **Week 1** | `week-01/`, `tests/` | Completed | Python CLI Study Notes Analyzer (`pathlib`, keyword validation, paragraph counting, 20 `unittest` cases) |
+| **Week 2** | `frontend/` | Completed | React + Vite light-theme chat UI, sidebar navigation, document search/selection, local PDF/TXT picker, responsive mobile drawer |
+| **Week 3** | `backend/`, `frontend/` | Completed | Python FastAPI backend (`GET /`, `GET /documents`, `POST /documents`, `POST /chat`), Pydantic validation, CORS, and React `fetch()` integration |
 
 ---
 
-## Planned Future Features
+## Features Currently Implemented (Weeks 1–3)
 
-- **Document Ingestion:** Support for PDF, DOCX, and Markdown formats with optical character recognition (OCR).
-- **FastAPI REST Backend:** Scalable backend microservices handling uploads, processing, and session management.
-- **React Frontend:** Interactive modern dashboard for notes management, live chats, and quiz execution.
+### Week 1 – Python Study Notes Analyzer (`week-01/`)
+- **OS-Independent Path Resolution:** Uses Python's `pathlib.Path` to resolve files relative to `main.py`, allowing reliable execution from any working directory.
+- **Text File Reading:** Safely reads text-based notes (`sample_notes.txt`) using UTF-8 encoding.
+- **Accurate Document Metrics:** Counts characters, words, lines, and continuous non-empty paragraphs.
+- **Interactive Keyword Search & Validation:** Case-insensitive frequency count rejecting empty/whitespace inputs.
+- **Automated Directory & Report Generation:** Exports formatted reports to `week-01/output/analysis_report.txt`.
+- **Comprehensive Unit Testing:** 20 `unittest` test cases in `tests/test_analyzer.py`.
+
+### Week 2 – React Frontend Prototype (`frontend/`)
+- **ChatGPT-Inspired Workspace:** Dark charcoal sidebar + white central workspace with emerald green accents.
+- **Interactive Navigation & Welcome Screen:** **New Chat**, **My Conversations**, **My Study Materials**, **Recent Activity**, and 4 prompt suggestion cards.
+- **Local File Picker & Responsive Layout:** Browser-local `.pdf`/`.txt` validation and mobile slide-out drawer.
+
+### Week 3 – FastAPI Backend & React Integration (`backend/`)
+- **REST API Endpoints:** `GET /`, `GET /documents`, `POST /documents` (`201 Created`), and `POST /chat` (temporary mock reply).
+- **Pydantic Validation & CORS:** Validates non-empty titles, supported file types (`PDF`, `TXT`), and non-empty chat messages (`422`), with CORS configured for `http://localhost:5173`.
+- **Frontend `fetch()` Integration:** Loads and adds documents from FastAPI and sends chat prompts to `/chat`.
+
+---
+
+## Planned Future Features (Weeks 4–8)
+
+- **Database Persistence:** PostgreSQL integration for storing documents, conversations, and student progress.
+- **Document Ingestion & Parsing:** Server-side text extraction for PDF, DOCX, and Markdown formats.
 - **AI Document Summarization:** Executive summaries, bullet points, and key concept outlines.
 - **Semantic Search & Vector Storage (FAISS):** Deep semantic retrieval via text embeddings.
-- **Context-Grounded Q&A (RAG):** Natural language Q&A with exact document citation references.
-- **Intelligent Quiz Generation:** Multi-format diagnostic quizzes (multiple-choice, flashcards, short-answer) to enforce active recall.
-- **Progress Tracking & Analytics:** Student mastery dashboards tracking comprehension over time.
+- **Context-Grounded Q&A (RAG):** Natural language Q&A with exact document citation references using an LLM API.
+- **Intelligent Quiz Generation & Analytics:** Multi-format diagnostic quizzes and student mastery dashboards.
 
 ---
 

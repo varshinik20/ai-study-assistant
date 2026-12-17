@@ -16,15 +16,16 @@ function formatCurrentTime() {
 }
 
 function mapApiDocument(doc) {
+  const createdLabel = doc.created_at
+    ? new Date(doc.created_at).toLocaleDateString()
+    : 'Saved';
   return {
-    id: `doc-${doc.id}`,
-    apiId: doc.id,
+    id: doc.id,
     name: doc.title,
     type: doc.file_type,
+    createdAt: doc.created_at,
     hasContent: Boolean(doc.has_content),
-    date: doc.has_content
-      ? `Ready • ${doc.char_count} chars`
-      : 'No content yet',
+    date: `#${doc.id} • ${createdLabel}`,
     icon: doc.file_type === 'PDF' ? '📄' : '📝',
   };
 }
@@ -42,6 +43,8 @@ function App() {
   const [documentsError, setDocumentsError] = useState('');
   const [isAddingDocument, setIsAddingDocument] = useState(false);
   const [addDocumentError, setAddDocumentError] = useState('');
+  const [deletingDocumentId, setDeletingDocumentId] = useState(null);
+  const [deleteDocumentError, setDeleteDocumentError] = useState('');
 
   // Backend-connected chat state
   const [isChatLoading, setIsChatLoading] = useState(false);
@@ -123,9 +126,11 @@ function App() {
       const data = await response.json();
       if (!response.ok) {
         const detail =
-          Array.isArray(data.detail) && data.detail[0]?.msg
-            ? data.detail[0].msg
-            : 'Unable to add document.';
+          typeof data.detail === 'string'
+            ? data.detail
+            : Array.isArray(data.detail) && data.detail[0]?.msg
+              ? data.detail[0].msg
+              : 'Unable to add document.';
         throw new Error(detail);
       }
 
@@ -138,6 +143,44 @@ function App() {
       return false;
     } finally {
       setIsAddingDocument(false);
+    }
+  };
+
+  const handleDeleteDocument = async (doc) => {
+    if (!doc || deletingDocumentId !== null) return;
+
+    const confirmed = window.confirm(
+      `Delete "${doc.name}" (ID #${doc.id}) from PostgreSQL?`
+    );
+    if (!confirmed) return;
+
+    setDeletingDocumentId(doc.id);
+    setDeleteDocumentError('');
+    try {
+      const response = await fetch(`${API_BASE_URL}/documents/${doc.id}`, {
+        method: 'DELETE',
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        const detail =
+          typeof data.detail === 'string'
+            ? data.detail
+            : `Failed to delete document (HTTP ${response.status}).`;
+        throw new Error(detail);
+      }
+
+      if (selectedDocument && selectedDocument.id === doc.id) {
+        setSelectedDocument(null);
+      }
+
+      await fetchDocuments();
+    } catch (error) {
+      setDeleteDocumentError(
+        error.message || 'Failed to delete document from FastAPI backend.'
+      );
+    } finally {
+      setDeletingDocumentId(null);
     }
   };
 
@@ -188,7 +231,7 @@ function App() {
     }
 
     try {
-      const activeDocId = !selectedFile && selectedDocument ? selectedDocument.apiId : null;
+      const activeDocId = !selectedFile && selectedDocument ? selectedDocument.id : null;
       const activeDocTitle = selectedFile
         ? selectedFile.name
         : selectedDocument
@@ -272,6 +315,9 @@ function App() {
         onAddDocument={handleAddDocument}
         isAddingDocument={isAddingDocument}
         addDocumentError={addDocumentError}
+        onDeleteDocument={handleDeleteDocument}
+        deletingDocumentId={deletingDocumentId}
+        deleteDocumentError={deleteDocumentError}
         activities={recentActivities}
       />
 

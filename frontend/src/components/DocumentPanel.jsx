@@ -26,6 +26,9 @@ function DocumentPanel({
   onAddDocument,
   isAddingDocument,
   addDocumentError,
+  onDeleteDocument,
+  deletingDocumentId,
+  deleteDocumentError,
 }) {
   const [newTitle, setNewTitle] = useState('');
   const [newFileType, setNewFileType] = useState('PDF');
@@ -198,8 +201,14 @@ function DocumentPanel({
         />
       </div>
 
+      {deleteDocumentError && (
+        <p className="sidebar-error-text document-delete-error" role="alert">
+          {deleteDocumentError}
+        </p>
+      )}
+
       {isLoading ? (
-        <p className="sidebar-empty-state">Loading documents from FastAPI...</p>
+        <p className="sidebar-empty-state">Loading documents from PostgreSQL...</p>
       ) : error ? (
         <div className="sidebar-error-box" role="alert">
           <p className="sidebar-error-text">{error}</p>
@@ -221,8 +230,9 @@ function DocumentPanel({
         <ul className="document-list">
           {filteredDocuments.map((doc) => {
             const isSelected = selectedDocument && selectedDocument.id === doc.id;
+            const isDeleting = deletingDocumentId === doc.id;
             return (
-              <li key={doc.id}>
+              <li key={doc.id} className="document-list-row">
                 <button
                   type="button"
                   className={`document-item ${isSelected ? 'is-selected' : ''}`}
@@ -239,6 +249,16 @@ function DocumentPanel({
                       <span>{doc.date}</span>
                     </span>
                   </span>
+                </button>
+                <button
+                  type="button"
+                  className="document-delete-btn"
+                  onClick={() => onDeleteDocument(doc)}
+                  disabled={deletingDocumentId !== null}
+                  aria-label={`Delete ${doc.name}`}
+                  title={`Delete ${doc.name}`}
+                >
+                  {isDeleting ? '...' : '✕'}
                 </button>
               </li>
             );

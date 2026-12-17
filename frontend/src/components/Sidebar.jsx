@@ -26,6 +26,9 @@ function Sidebar({
   onAddDocument,
   isAddingDocument,
   addDocumentError,
+  onDeleteDocument,
+  deletingDocumentId,
+  deleteDocumentError,
   activities,
 }) {
   return (
@@ -173,6 +176,9 @@ function Sidebar({
               onAddDocument={onAddDocument}
               isAddingDocument={isAddingDocument}
               addDocumentError={addDocumentError}
+              onDeleteDocument={onDeleteDocument}
+              deletingDocumentId={deletingDocumentId}
+              deleteDocumentError={deleteDocumentError}
             />
           </div>
         </div>
@@ -184,7 +190,7 @@ function Sidebar({
             </div>
             <div className="profile-info">
               <span className="profile-name">Varshini K</span>
-              <span className="profile-role">Student • Week 3 FastAPI</span>
+              <span className="profile-role">Student • Week 4 PostgreSQL</span>
             </div>
           </div>
         </footer>

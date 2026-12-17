@@ -1,10 +1,12 @@
 """
 AI Study Material Assistant – FastAPI Backend
-Provides study document management with real content storage, PDF/TXT extraction,
+Provides PostgreSQL-backed study document management, PDF/TXT extraction,
 and Groq/OpenAI-powered grounded Q&A and summarization.
 """
 
 import base64
+from contextlib import asynccontextmanager
+from datetime import datetime
 import io
 import os
 from pathlib import Path
@@ -13,8 +15,17 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from openai import APIError, AuthenticationError, OpenAI, RateLimitError
+import psycopg
 from pydantic import BaseModel, Field, field_validator
 from pypdf import PdfReader
+
+from database.connection import (
+    DatabaseConfigError,
+    close_pool,
+    get_db_connection,
+    init_pool,
+    initialize_database,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 MATERIALS_DIR = BASE_DIR / "materials"
@@ -27,6 +38,12 @@ ALLOWED_ORIGINS = [
     "http://127.0.0.1:5173",
 ]
 
+SAMPLE_MATERIAL_FILES: dict[str, str] = {
+    "Machine Learning.pdf": "machine_learning.txt",
+    "Deep Learning.pdf": "deep_learning.txt",
+    "Python Notes.txt": "python_notes.txt",
+}
+
 
 def load_material_file(filename: str) -> str:
     """Load original study material text from backend/materials/."""
@@ -36,40 +53,62 @@ def load_material_file(filename: str) -> str:
     return ""
 
 
-def serialize_document_item(doc: dict) -> dict:
-    """Return document metadata without sending full text in list responses."""
-    content = doc.get("content", "")
+def get_sample_content_for_title(title: str) -> str:
+    """Return built-in study material content when title matches a default sample."""
+    material_filename = SAMPLE_MATERIAL_FILES.get(title)
+    if material_filename:
+        return load_material_file(material_filename)
+    return ""
+
+
+def serialize_document_row(row: dict) -> dict:
+    """Format a PostgreSQL documents row into the API response shape."""
+    sample_content = get_sample_content_for_title(row["title"])
     return {
-        "id": doc["id"],
-        "title": doc["title"],
-        "file_type": doc["file_type"],
-        "has_content": bool(content.strip()),
-        "char_count": len(content),
+        "id": row["id"],
+        "title": row["title"],
+        "file_type": row["file_type"],
+        "created_at": row["created_at"],
+        "has_content": bool(sample_content),
+        "char_count": len(sample_content),
     }
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Manage PostgreSQL connection pool and schema initialization."""
+    init_pool()
+    initialize_database()
+    try:
+        yield
+    finally:
+        close_pool()
 
 
 app = FastAPI(
     title="AI Study Material Assistant API",
-    description="FastAPI backend for study document management and grounded AI Q&A/summarization.",
-    version="0.5.0",
+    description="FastAPI backend with PostgreSQL persistence, PDF/TXT extraction, and LLM Q&A.",
+    version="0.6.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type"],
 )
 
 
 class DocumentCreate(BaseModel):
-    """Request schema for adding a new study document with optional text content."""
+    """Request schema for adding a new study document."""
 
     title: str = Field(..., description="Document title (must not be empty)")
     file_type: str = Field(..., description="Document format: PDF or TXT")
     content: str | None = Field(
-        default=None, description="Original study material text content"
+        default=None,
+        description="Optional client-side text (not persisted in Week 4 metadata table)",
     )
 
     @field_validator("title")
@@ -97,8 +136,16 @@ class DocumentItem(BaseModel):
     id: int
     title: str
     file_type: str
+    created_at: datetime
     has_content: bool = False
     char_count: int = 0
+
+
+class DocumentDeleteResponse(BaseModel):
+    """Response schema confirming deletion of a document."""
+
+    message: str
+    deleted_id: int
 
 
 class ExtractTextRequest(BaseModel):
@@ -154,28 +201,6 @@ class ChatResponse(BaseModel):
     reply: str
 
 
-documents_store: list[dict] = [
-    {
-        "id": 1,
-        "title": "Machine Learning.pdf",
-        "file_type": "PDF",
-        "content": load_material_file("machine_learning.txt"),
-    },
-    {
-        "id": 2,
-        "title": "Deep Learning.pdf",
-        "file_type": "PDF",
-        "content": load_material_file("deep_learning.txt"),
-    },
-    {
-        "id": 3,
-        "title": "Python Notes.txt",
-        "file_type": "TXT",
-        "content": load_material_file("python_notes.txt"),
-    },
-]
-
-
 @app.get("/", status_code=status.HTTP_200_OK)
 def read_root():
     """Health-check endpoint to verify that the FastAPI server is running."""
@@ -188,8 +213,58 @@ def read_root():
     status_code=status.HTTP_200_OK,
 )
 def get_documents():
-    """Retrieve all study documents currently stored in memory."""
-    return [serialize_document_item(doc) for doc in documents_store]
+    """Retrieve all study documents stored in PostgreSQL."""
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT id, title, file_type, created_at
+                    FROM documents
+                    ORDER BY created_at DESC, id DESC
+                    """
+                )
+                rows = cur.fetchall()
+        return [serialize_document_row(row) for row in rows]
+    except (DatabaseConfigError, psycopg.Error) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Database error while fetching documents: {exc}",
+        ) from exc
+
+
+@app.get(
+    "/documents/{document_id}",
+    response_model=DocumentItem,
+    status_code=status.HTTP_200_OK,
+)
+def get_document_by_id(document_id: int):
+    """Retrieve a single study document by ID from PostgreSQL."""
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT id, title, file_type, created_at
+                    FROM documents
+                    WHERE id = %s
+                    """,
+                    (document_id,),
+                )
+                row = cur.fetchone()
+    except (DatabaseConfigError, psycopg.Error) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Database error while retrieving document: {exc}",
+        ) from exc
+
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Document with id {document_id} was not found.",
+        )
+
+    return serialize_document_row(row)
 
 
 @app.post(
@@ -198,17 +273,62 @@ def get_documents():
     status_code=status.HTTP_201_CREATED,
 )
 def create_document(document: DocumentCreate):
-    """Validate and add a new study document with its original content."""
-    next_id = max((doc["id"] for doc in documents_store), default=0) + 1
-    cleaned_content = (document.content or "").strip()[:20000]
-    new_document = {
-        "id": next_id,
-        "title": document.title,
-        "file_type": document.file_type,
-        "content": cleaned_content,
+    """Validate and insert a new study document into PostgreSQL."""
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO documents (title, file_type)
+                    VALUES (%s, %s)
+                    RETURNING id, title, file_type, created_at
+                    """,
+                    (document.title, document.file_type),
+                )
+                created_row = cur.fetchone()
+        return serialize_document_row(created_row)
+    except (DatabaseConfigError, psycopg.Error) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Database error while creating document: {exc}",
+        ) from exc
+
+
+@app.delete(
+    "/documents/{document_id}",
+    response_model=DocumentDeleteResponse,
+    status_code=status.HTTP_200_OK,
+)
+def delete_document(document_id: int):
+    """Delete a study document by ID from PostgreSQL."""
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    DELETE FROM documents
+                    WHERE id = %s
+                    RETURNING id
+                    """,
+                    (document_id,),
+                )
+                deleted_row = cur.fetchone()
+    except (DatabaseConfigError, psycopg.Error) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Database error while deleting document: {exc}",
+        ) from exc
+
+    if deleted_row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Document with id {document_id} was not found.",
+        )
+
+    return {
+        "message": f"Document {document_id} deleted successfully.",
+        "deleted_id": deleted_row["id"],
     }
-    documents_store.append(new_document)
-    return serialize_document_item(new_document)
 
 
 @app.post(
@@ -249,22 +369,30 @@ def extract_text(payload: ExtractTextRequest):
 
 
 def resolve_document_context(payload: ChatRequest) -> tuple[str | None, str]:
-    """Find the study material content from attached file or stored documents."""
+    """Find the study material content from attached file or PostgreSQL-backed title."""
     direct_content = (payload.document_content or "").strip()
     if direct_content:
         return payload.document_title or "Attached Study Material", direct_content
 
+    doc_title = payload.document_title
     if payload.document_id is not None:
-        for doc in documents_store:
-            if doc["id"] == payload.document_id:
-                return doc["title"], doc.get("content", "").strip()
+        try:
+            with get_db_connection() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT title FROM documents WHERE id = %s",
+                        (payload.document_id,),
+                    )
+                    row = cur.fetchone()
+                    if row:
+                        doc_title = row["title"]
+        except (DatabaseConfigError, psycopg.Error):
+            pass
 
-    if payload.document_title:
-        for doc in documents_store:
-            if doc["title"].lower() == payload.document_title.strip().lower():
-                return doc["title"], doc.get("content", "").strip()
+    if doc_title:
+        return doc_title, get_sample_content_for_title(doc_title)
 
-    return payload.document_title, ""
+    return doc_title, ""
 
 
 @app.post(
@@ -273,7 +401,7 @@ def resolve_document_context(payload: ChatRequest) -> tuple[str | None, str]:
     status_code=status.HTTP_200_OK,
 )
 def chat_with_assistant(payload: ChatRequest):
-    """Answer or summarize strictly grounded in the selected study material when available."""
+    """Answer or summarize using Groq/OpenAI, with optional study material context."""
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
 
@@ -307,7 +435,6 @@ def chat_with_assistant(payload: ChatRequest):
         model = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
 
     provider_name = "Groq" if use_groq else "OpenAI"
-
     doc_label, context_text = resolve_document_context(payload)
 
     system_prompt = (

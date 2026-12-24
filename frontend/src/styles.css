@@ -468,6 +468,48 @@ textarea:focus-visible {
   font-weight: 500;
 }
 
+.document-list-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.document-list-row .document-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.document-delete-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.document-delete-btn:hover:not(:disabled) {
+  background-color: rgba(220, 38, 38, 0.16);
+  border-color: rgba(220, 38, 38, 0.4);
+  color: #fca5a5;
+}
+
+.document-delete-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.document-delete-error {
+  margin-bottom: 8px;
+}
+
 .document-item {
   width: 100%;
   display: flex;

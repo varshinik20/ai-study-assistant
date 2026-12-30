@@ -330,3 +330,11 @@ uvicorn main:app --reload
 
 ### Week 3 Implementation Status
 - **Status:** Completed (In-memory Python list storage + temporary mock `/chat` endpoint; database persistence and real LLM integration are planned for upcoming weeks).
+
+---
+
+## Week 5 – Introduction to Generative AI and LLM Concepts
+
+- **Status:** Completed
+- **Documentation:** [docs/week-05-generative-ai-basics.md](./docs/week-05-generative-ai-basics.md)
+- **Highlights:** Covers core GenAI/LLM terminology, prompt engineering comparison, practical summarization/simplification/quiz experiments, responsible AI limitations, and project use cases.

@@ -333,6 +333,14 @@ uvicorn main:app --reload
 
 ---
 
+## Week 5 – Introduction to Generative AI and LLM Concepts
+
+- **Status:** Completed
+- **Documentation:** [docs/week-05-generative-ai-basics.md](./docs/week-05-generative-ai-basics.md)
+- **Highlights:** Covers core GenAI/LLM terminology, prompt engineering comparison, practical summarization/simplification/quiz experiments, responsible AI limitations, and project use cases.
+
+---
+
 ## Week 6 – Practical LLM Integration & Prompt Engineering
 
 - **Status:** Completed

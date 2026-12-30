@@ -330,3 +330,14 @@ uvicorn main:app --reload
 
 ### Week 3 Implementation Status
 - **Status:** Completed (In-memory Python list storage + temporary mock `/chat` endpoint; database persistence and real LLM integration are planned for upcoming weeks).
+
+---
+
+## Week 6 – Practical LLM Integration & Prompt Engineering
+
+- **Status:** Completed
+- **Folder & Documentation:** [`week-06/`](./week-06/) | [docs/week-06-llm.md](./docs/week-06-llm.md)
+- **Highlights:**
+  - Standalone Python text summarizer (`week-06/summarizer.py`) using the official `groq` Python SDK (`openai/gpt-oss-20b`).
+  - Demonstrates system instructions vs. user prompts, LLM request–response flow, `temperature`, `max_tokens`, and API error handling.
+  - Compares three live prompt experiments (General Summary, Three-Bullet Summary, Beginner-Friendly Explanation).

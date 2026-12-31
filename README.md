@@ -10,25 +10,26 @@ The **AI Study Material Assistant** is being developed as an 8-week capstone pro
 
 ---
 
-## Milestone Progress (Weeks 1–3 Completed)
+## Milestone Progress (Weeks 1–6 Completed)
 
 | Milestone | Folder | Status | Summary |
 |---|---|---|---|
 | **Week 1** | `week-01/`, `tests/` | Completed | Python CLI Study Notes Analyzer (`pathlib`, keyword validation, paragraph counting, 20 `unittest` cases) |
 | **Week 2** | `frontend/` | Completed | React + Vite light-theme chat UI, sidebar navigation, document search/selection, local PDF/TXT picker, responsive mobile drawer |
 | **Week 3** | `backend/`, `frontend/` | Completed | Python FastAPI backend (`GET /`, `GET /documents`, `POST /documents`, `POST /chat`), Pydantic validation, CORS, and React `fetch()` integration |
+| **Week 4** | `backend/database/`, `frontend/` | Completed | PostgreSQL 18 + Psycopg 3 connection pool, `documents` schema, parameterized CRUD (`GET/POST/DELETE`), persistent React UI, plus live Groq LLM chat & PDF/TXT text extraction |
+| **Week 5** | `docs/` | Completed | Generative AI & LLM fundamentals, prompt engineering comparison, ML summarization/simplification/quiz experiments, and responsible AI |
+| **Week 6** | `week-06/`, `docs/` | Completed | Standalone Groq Python SDK (`groq==1.7.0`) text summarizer (`week-06/summarizer.py`), three live prompt experiments, and prompt comparison docs |
 
 ---
 
-## Features Currently Implemented (Weeks 1–3)
+## Features Currently Implemented (Weeks 1–6)
 
 ### Week 1 – Python Study Notes Analyzer (`week-01/`)
 - **OS-Independent Path Resolution:** Uses Python's `pathlib.Path` to resolve files relative to `main.py`, allowing reliable execution from any working directory.
-- **Text File Reading:** Safely reads text-based notes (`sample_notes.txt`) using UTF-8 encoding.
-- **Accurate Document Metrics:** Counts characters, words, lines, and continuous non-empty paragraphs.
+- **Text File Reading & Metrics:** Safely reads UTF-8 notes (`sample_notes.txt`), counts characters, words, lines, and continuous non-empty paragraphs.
 - **Interactive Keyword Search & Validation:** Case-insensitive frequency count rejecting empty/whitespace inputs.
-- **Automated Directory & Report Generation:** Exports formatted reports to `week-01/output/analysis_report.txt`.
-- **Comprehensive Unit Testing:** 20 `unittest` test cases in `tests/test_analyzer.py`.
+- **Automated Report & Unit Tests:** Exports reports to `week-01/output/analysis_report.txt` and includes 20 `unittest` test cases in `tests/test_analyzer.py`.
 
 ### Week 2 – React Frontend Prototype (`frontend/`)
 - **ChatGPT-Inspired Workspace:** Dark charcoal sidebar + white central workspace with emerald green accents.
@@ -36,19 +37,30 @@ The **AI Study Material Assistant** is being developed as an 8-week capstone pro
 - **Local File Picker & Responsive Layout:** Browser-local `.pdf`/`.txt` validation and mobile slide-out drawer.
 
 ### Week 3 – FastAPI Backend & React Integration (`backend/`)
-- **REST API Endpoints:** `GET /`, `GET /documents`, `POST /documents` (`201 Created`), and `POST /chat` (temporary mock reply).
+- **REST API Endpoints:** `GET /`, `GET /documents`, `POST /documents` (`201 Created`), and `POST /chat`.
 - **Pydantic Validation & CORS:** Validates non-empty titles, supported file types (`PDF`, `TXT`), and non-empty chat messages (`422`), with CORS configured for `http://localhost:5173`.
 - **Frontend `fetch()` Integration:** Loads and adds documents from FastAPI and sends chat prompts to `/chat`.
 
+### Week 4 – PostgreSQL Persistence & Live LLM Chat (`backend/database/`, `backend/main.py`, `frontend/`)
+- **PostgreSQL 18 + Psycopg 3:** Connection pool (`psycopg_pool`) reading `DATABASE_URL` from `backend/.env`, `backend/database/schema.sql`, safe one-time seeding of sample materials, and parameterized SQL queries.
+- **Full Document CRUD:** `GET /documents`, `GET /documents/{document_id}`, `POST /documents`, and `DELETE /documents/{document_id}` wired to React with database-generated IDs and delete confirmation.
+- **Live LLM Q&A & File Text Extraction:** `POST /chat` connected to Groq/OpenAI (`openai` SDK) supporting general questions without attachments, follow-up conversation history, grounded summarization/Q&A from `backend/materials/` or uploaded `.pdf`/`.txt` files (`POST /extract-text`), and Markdown-formatted responses in `MessageBubble.jsx`.
+
+### Week 5 – Generative AI & LLM Concepts (`docs/week-05-generative-ai-basics.md`)
+- **Core Concepts & Responsible AI:** Explains AI, ML, GenAI, LLMs, prompts, tokens, context windows, hallucinations, bias, and data privacy.
+- **Prompt & Practical Experiments:** Executed live prompt comparison and summarization/simplification/quiz generation experiments.
+
+### Week 6 – Practical LLM Integration & Prompt Engineering (`week-06/`, `docs/week-06-llm.md`)
+- **Official Groq SDK Summarizer:** Standalone `week-06/summarizer.py` using `groq==1.7.0` (`openai/gpt-oss-20b`) with system instructions, user prompts, `temperature`, `max_tokens`, and full error handling.
+- **Three Live Prompt Experiments:** Compares General Summary, Three-Bullet Summary, and Beginner-Friendly Explanation on identical source notes.
+
 ---
 
-## Planned Future Features (Weeks 4–8)
+## Planned Future Features (Weeks 7–8)
 
-- **Database Persistence:** PostgreSQL integration for storing documents, conversations, and student progress.
-- **Document Ingestion & Parsing:** Server-side text extraction for PDF, DOCX, and Markdown formats.
-- **AI Document Summarization:** Executive summaries, bullet points, and key concept outlines.
-- **Semantic Search & Vector Storage (FAISS):** Deep semantic retrieval via text embeddings.
-- **Context-Grounded Q&A (RAG):** Natural language Q&A with exact document citation references using an LLM API.
+- **Extended Document Ingestion:** Server-side parsing for DOCX, PPTX, Markdown, and CSV formats.
+- **Semantic Search & Vector Storage (FAISS):** Text chunking, embeddings, and FAISS similarity retrieval.
+- **Full RAG Pipeline:** Retrieval-Augmented Generation with page/section citations.
 - **Intelligent Quiz Generation & Analytics:** Multi-format diagnostic quizzes and student mastery dashboards.
 
 ---
@@ -60,8 +72,17 @@ ai-study-assistant/
 ├── .gitignore
 ├── README.md
 ├── backend/
+│   ├── .env.example
 │   ├── main.py
-│   └── requirements.txt
+│   ├── requirements.txt
+│   ├── database/
+│   │   ├── __init__.py
+│   │   ├── connection.py
+│   │   └── schema.sql
+│   └── materials/
+│       ├── deep_learning.txt
+│       ├── machine_learning.txt
+│       └── python_notes.txt
 ├── docs/
 │   ├── architecture.md
 │   ├── project-proposal.md
@@ -71,11 +92,14 @@ ai-study-assistant/
 │   ├── week-03-backend.md
 │   ├── week-03-demo-guide.md
 │   ├── week-03-interview-preparation.md
+│   ├── week-05-generative-ai-basics.md
+│   ├── week-06-llm.md
 │   └── screenshots/
 │       ├── desktop.png
 │       ├── mobile.png
 │       ├── swagger-ui.png
-│       └── week3-frontend.png
+│       ├── week3-frontend.png
+│       └── week4-frontend.png
 ├── frontend/
 │   ├── public/
 │   ├── src/
@@ -105,6 +129,11 @@ ai-study-assistant/
     ├── sample_notes.txt
     └── output/
         └── analysis_report.txt
+└── week-06/
+    ├── .env.example
+    ├── README.md
+    ├── requirements.txt
+    └── summarizer.py
 ```
 
 ---
@@ -248,6 +277,8 @@ All tests execute inside isolated temporary directories to protect actual projec
 - [Week 3 Backend Documentation](./docs/week-03-backend.md): FastAPI architecture, Pydantic validation, CORS, `fetch()` integration, and API testing results.
 - [Week 3 Live Demo Guide](./docs/week-03-demo-guide.md): 5–7 minute demonstration script for the FastAPI backend and React integration.
 - [Week 3 Interview & Mentor Preparation](./docs/week-03-interview-preparation.md): 25 Q&As grounded in the actual Week 3 FastAPI + React implementation.
+- [Week 5 Generative AI Concepts](./docs/week-05-generative-ai-basics.md): GenAI/LLM terminology, prompt engineering comparison, practical experiments, and responsible AI.
+- [Week 6 Practical LLM Integration](./docs/week-06-llm.md): Official Groq Python SDK integration, system vs. user prompts, temperature/tokens, and three live prompt experiments.
 
 ---
 
@@ -329,7 +360,33 @@ uvicorn main:app --reload
 ![React Frontend with FastAPI Documents](./docs/screenshots/week3-frontend.png)
 
 ### Week 3 Implementation Status
-- **Status:** Completed (In-memory Python list storage + temporary mock `/chat` endpoint; database persistence and real LLM integration are planned for upcoming weeks).
+- **Status:** Completed (Replaced by PostgreSQL persistence and live Groq LLM chat in Week 4).
+
+---
+
+## Week 4 – PostgreSQL Database Integration & Live AI Chat
+
+### Overview
+In Week 4, the in-memory `documents_store` list was replaced with **PostgreSQL 18** persistence using **Psycopg 3** (`psycopg[binary]`, `psycopg_pool`), and the `/chat` endpoint was upgraded to real LLM Q&A via Groq/OpenAI with support for general questions, follow-up history, and grounded study-material summarization.
+
+### Database & Environment Configuration (`backend/.env`)
+```env
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_MODEL=openai/gpt-oss-20b
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/ai_study_assistant
+```
+
+### API Endpoints
+- `GET /` – Health check
+- `GET /documents` – List all documents from PostgreSQL (`ORDER BY created_at DESC, id DESC`)
+- `GET /documents/{document_id}` – Retrieve a single document by ID (`404` if missing)
+- `POST /documents` – Insert a document into PostgreSQL (`201 Created`)
+- `DELETE /documents/{document_id}` – Delete a document by ID (`404` if missing)
+- `POST /extract-text` – Extract text from base64-encoded `.pdf` or `.txt` files
+- `POST /chat` – Live LLM chat supporting general Q&A, conversation history, and optional document context
+
+### Week 4 Screenshot
+![React Frontend with PostgreSQL Documents](./docs/screenshots/week4-frontend.png)
 
 ---
 

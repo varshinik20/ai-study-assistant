@@ -338,3 +338,14 @@ uvicorn main:app --reload
 - **Status:** Completed
 - **Documentation:** [docs/week-05-generative-ai-basics.md](./docs/week-05-generative-ai-basics.md)
 - **Highlights:** Covers core GenAI/LLM terminology, prompt engineering comparison, practical summarization/simplification/quiz experiments, responsible AI limitations, and project use cases.
+
+---
+
+## Week 6 – Practical LLM Integration & Prompt Engineering
+
+- **Status:** Completed
+- **Folder & Documentation:** [`week-06/`](./week-06/) | [docs/week-06-llm.md](./docs/week-06-llm.md)
+- **Highlights:**
+  - Standalone Python text summarizer (`week-06/summarizer.py`) using the official `groq` Python SDK (`openai/gpt-oss-20b`).
+  - Demonstrates system instructions vs. user prompts, LLM request–response flow, `temperature`, `max_tokens`, and API error handling.
+  - Compares three live prompt experiments (General Summary, Three-Bullet Summary, Beginner-Friendly Explanation).
